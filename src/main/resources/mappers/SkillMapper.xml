@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.aplus.food.mapper.SkillMapper">
+
+    <select id="findSkills" resultType="com.aplus.food.entity.CookingSkill">
+        SELECT * FROM cooking_skill
+        <where>
+            <if test="category != null and category != '' and category != '全部技巧'">
+                AND category = #{category}
+            </if>
+        </where>
+    </select>
+    <select id="findVideosByCategory"
+            resultType="com.aplus.food.entity.VideoTutorial">
+        SELECT * FROM video_tutorial
+        <where>
+            <if test="category != null and category != '' and category != '全部技巧'">
+                AND category = #{category}
+            </if>
+        </where>
+    </select>
+</mapper>

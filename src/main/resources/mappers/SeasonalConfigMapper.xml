@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.aplus.food.mapper.SeasonalConfigMapper">
+
+    <!-- 这里的 resultType 可以直接用 Map，或者用 Entity 都可以 -->
+    <select id="getSeasonalDetails" resultType="java.util.Map">
+        SELECT
+            season_name as seasonName,
+            description,
+            ingredient_name as ingredientName
+        FROM seasonal_config
+        ORDER BY
+            FIELD(season_name, '春季', '夏季', '秋季', '冬季'),
+            display_order
+    </select>
+
+</mapper>

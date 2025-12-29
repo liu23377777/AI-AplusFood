@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.aplus.food.mapper.RecipeMapper">
+
+    <select id="findAll" resultType="com.aplus.food.entity.Recipe">
+        SELECT * FROM recipe
+        <where>
+            <!-- 菜系筛选 -->
+            <if test="cuisine != null and cuisine != '' and cuisine != '全部菜系'">
+                AND cuisine = #{cuisine}
+            </if>
+            <!-- 难度筛选 (数据库是int 1-5) -->
+            <if test="difficulty != null">
+                AND difficulty = #{difficulty}
+            </if>
+            <!-- 关键词搜索 -->
+            <if test="keyword != null and keyword != ''">
+                AND name LIKE concat('%', #{keyword}, '%')
+            </if>
+            <!-- 时间筛选 (最小值) -->
+            <if test="minDuration != null">
+                AND duration &gt;= #{minDuration}
+            </if>
+            <!-- 时间筛选 (最大值) -->
+            <if test="maxDuration != null">
+                AND duration &lt;= #{maxDuration}
+            </if>
+        </where>
+    </select>
+
+</mapper>

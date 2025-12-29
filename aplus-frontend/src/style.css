@@ -1,0 +1,162 @@
+:root {
+    /* 主题色：柔和杏橙色 */
+    --primary-color: #F6BA6B;
+    /* 悬停色：稍微深一点 */
+    --primary-hover: #EAA04B;
+    /* 选中背景色：极浅的橙色 */
+    --primary-light: #FEF6EB;
+
+    /* 文字颜色 */
+    --text-main: #333333;
+    --text-secondary: #666666;
+    --text-light: #999999;
+    --text-on-primary: #FFFFFF; /* 按钮文字改为白色，更显质感 */
+
+    --bg-page: #ffffff;
+    --bg-light: #f9f9f9;
+    --border-color: #eeeeee;
+
+    /* 底部深色背景 */
+    --footer-bg: #2c3e50;
+    --footer-text: #bdc3c7;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--text-main);
+    background-color: var(--bg-page);
+    line-height: 1.6;
+}
+
+a { text-decoration: none; color: inherit; transition: 0.3s; }
+a:hover { color: var(--primary-color); }
+ul { list-style: none; }
+img { max-width: 100%; display: block; }
+
+/* 布局容器 */
+.container {
+    width: 1200px;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* --- 按钮美化 (重点) --- */
+button { border: none; outline: none; cursor: pointer; font-family: inherit; transition: all 0.3s ease; }
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+    color: var(--text-on-primary);
+    border-radius: 25px;
+    padding: 10px 30px;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(246, 186, 107, 0.3); /* 柔和阴影 */
+    letter-spacing: 0.5px;
+}
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(246, 186, 107, 0.4);
+}
+.btn-primary:active { transform: translateY(0); }
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid var(--primary-color);
+    color: var(--primary-color);
+    border-radius: 25px;
+    padding: 8px 25px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.btn-outline:hover {
+    background-color: var(--primary-color);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(246, 186, 107, 0.2);
+}
+
+.full-width-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 14px 0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(246, 186, 107, 0.3);
+}
+.full-width-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(246, 186, 107, 0.4);
+}
+
+/* --- 输入框美化 --- */
+.text-input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.3s;
+    background: #fdfdfd;
+}
+.text-input:focus {
+    border-color: var(--primary-color);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(246, 186, 107, 0.1);
+}
+
+/* --- 标签 Chips 美化 --- */
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+    padding: 6px 18px;
+    border: 1px solid #eee;
+    border-radius: 20px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    background: #fff;
+    transition: all 0.2s;
+}
+.chip:hover {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+.chip.active {
+    background-color: var(--primary-color); /* 实心背景 */
+    color: #fff;
+    border-color: var(--primary-color);
+    box-shadow: 0 2px 6px rgba(246, 186, 107, 0.3);
+}
+
+/* 标题样式 */
+.section-header {
+    position: relative;
+    margin: 40px 0 25px;
+    padding-left: 15px;
+}
+.section-header h2 {
+    font-size: 22px;
+    color: var(--text-main);
+    font-weight: bold;
+}
+.section-header::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 5px; bottom: 5px;
+    width: 5px;
+    background: var(--primary-color);
+    border-radius: 3px;
+}
+
+/* 面板 */
+.panel {
+    border: 1px solid var(--border-color);
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.03); /* 更有质感的阴影 */
+    margin-bottom: 30px;
+}
