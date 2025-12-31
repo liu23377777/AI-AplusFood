@@ -32,12 +32,11 @@ public class AiServiceImpl implements AiService {
         List<String> cuisinesList = (List<String>) params.get("cuisines");
         String cuisines = (cuisinesList != null && !cuisinesList.isEmpty()) ? String.join(",", cuisinesList) : "任意菜系";
 
-        String taste = (String) params.get("taste"); // 这里可能是 "微辣" 也可能是 "经典搭配"
+        String taste = (String) params.get("taste");
 
         List<String> dietaryList = (List<String>) params.get("dietary");
         String dietary = (dietaryList != null && !dietaryList.isEmpty()) ? String.join(",", dietaryList) : "无特殊限制";
 
-        // 获取期望数量
         Object countObj = params.get("count");
         int count = countObj != null ? Integer.parseInt(countObj.toString()) : 1;
 
@@ -47,48 +46,63 @@ public class AiServiceImpl implements AiService {
         }
 
         // 3. 构建智能 Prompt
-        // 关键修改：区分“做菜模式”和“搭配模式”
         boolean isPairingMode = taste != null && taste.contains("搭配");
 
+        // 这里的指令非常关键，越详细越好
         String instruction;
         if (isPairingMode) {
-            // --- 模式 A：食材搭配模式 ---
             instruction = String.format(
-                    "用户想要查询【%s】的【%s】方案。\n" +
-                            "1. 请在 JSON 的 `description` 字段简单描述为什么要这样搭配（营养或口感）。\n" +
-                            "2. 【关键】请在 JSON 的 `tags` 数组中，**只列出 5-8 个推荐搭配的食材名称**（例如：[\"鸡蛋\", \"牛肉\", \"洋葱\"]），绝对不要放形容词！\n" +
-                            "3. `name` 字段直接返回 \"%s\"。",
-                    ingredients, taste, ingredients
+                    "任务：提供食材搭配方案。\n" +
+                            "1. 在 `description` 中简述搭配理由。\n" +
+                            "2. 在 `tags` 数组中列出 5-8 个适合与【%s】搭配的**真实可食用**食材（如：洋葱、牛肉），严禁出现非食物。\n" +
+                            "3. `name` 返回 \"%s\"。",
+                    ingredients, ingredients
             );
         } else {
-            // --- 模式 B：菜谱生成模式 ---
             instruction = String.format(
-                    "请生成 %d 道菜谱。已有食材：%s，菜系：%s，口味：%s，限制：%s。\n" +
-                            "如果食材不足，可自动补充常见食材（在 aiIngredients 中列出）。",
-                    count, ingredients, cuisines, taste, dietary
+                    "任务：生成 %d 道详细菜谱。\n" +
+                            "菜系要求：%s，口味：%s，限制：%s。\n" +
+                            "如果食材不足，请自动补充常见的、合理的配菜（列在 aiIngredients 中）。",
+                    count, cuisines, taste, dietary
             );
         }
 
+        // --- 核心 Prompt 升级 ---
         String prompt = String.format(
-                "你是一个食品专家。%s\n" +
-                        "安全审查：如果包含非食材（袜子、石头等），只返回 {\"error\": \"您输入的食材不合理，请重新输入！\"}。\n" +
-                        "返回格式：必须是标准 JSON %s，不要markdown标记。\n" +
-                        "JSON结构参考：\n" +
+                "你现在的身份是：**严格的食品安全审查员** 兼 高级主厨。\n" +
+                        "用户输入食材：【%s】\n\n" +
+                        "请严格按以下步骤思考：\n" +
+                        "1. **【最高优先级】安全审查**：检查用户输入的食材中是否包含**不可食用**或**荒谬**的物品。\n" +
+                        "   - 违禁范例：\n" +
+                        "     * 建筑材料：石头、土、混凝土、沙子、砖头\n" +
+                        "     * 电子产品：手机、电脑、鼠标、键盘\n" +
+                        "     * 衣物鞋帽：袜子、鞋子、内裤\n" +
+                        "     * 污秽之物：屎、尿、垃圾、核废料\n" +
+                        "     * 抽象概念：悲伤、愤怒、空气\n" +
+                        "2. **处理逻辑**：\n" +
+                        "   - 如果包含上述任何一项违禁物品，**严禁**发挥创意生成菜谱！必须直接返回错误 JSON：{\"error\": \"您输入的食材（如%s）无法食用，请不要开玩笑！\"}\n" +
+                        "   - 只有当所有食材都是**正常食物**时，才执行下面的烹饪任务。\n\n" +
+                        "3. **烹饪任务**（仅当审查通过后执行）：\n" +
+                        "%s\n\n" +
+                        "4. **输出格式**：\n" +
+                        "   - 必须是标准 JSON 数组格式。\n" +
+                        "   - 不要包含 ```json 或其他 markdown 标记。\n" +
+                        "   - 结构参考：\n" +
                         "[\n" +
                         "  {\n" +
                         "    \"name\": \"菜名\",\n" +
-                        "    \"userIngredients\": [\"已有食材A\"], \n" +
+                        "    \"userIngredients\": [\"已有食材A 200克\"], \n" +
                         "    \"aiIngredients\": [\"补充食材B\"], \n" +
                         "    \"seasonings\": [\"调料C\"],\n" +
                         "    \"steps\": [\"步骤1\", \"步骤2\"],\n" +
                         "    \"time\": \"20分钟\",\n" +
                         "    \"difficulty\": \"易\",\n" +
                         "    \"nutrition\": \"营养描述\",\n" +
-                        "    \"description\": \"搭配建议描述\",\n" +
-                        "    \"tags\": [\"标签或搭配食材1\", \"标签或搭配食材2\"]\n" +
+                        "    \"description\": \"简介\",\n" +
+                        "    \"tags\": [\"标签1\"]\n" +
                         "  }\n" +
                         "]",
-                instruction, (isPairingMode ? "数组(即使只有1个)" : "数组")
+                ingredients, ingredients, instruction
         );
 
         try {
@@ -102,34 +116,33 @@ public class AiServiceImpl implements AiService {
                     .build();
 
             GenerationResult result = gen.call(param);
-
-            // 5. 获取结果
             String content = result.getOutput().getChoices().get(0).getMessage().getContent();
 
-            // 1. 打印原始结果到控制台（方便调试，出错时你看后端控制台就知道AI说了啥）
-            System.out.println("AI原始返回: " + content);
+            // 数据清洗
+            System.out.println("AI Raw: " + content); // 方便后端看日志
 
-            // 2. 截取第一个 '[' 和最后一个 ']' 之间的内容
             int start = content.indexOf("[");
             int end = content.lastIndexOf("]");
 
-            if (start != -1 && end != -1 && end > start) {
-                // 提取纯净的 JSON 数组字符串
-                content = content.substring(start, end + 1);
-            } else {
-                // 如果没找到数组符号，尝试找花括号 {} (兼容单条数据情况)
-                int startObj = content.indexOf("{");
-                int endObj = content.lastIndexOf("}");
-                if (startObj != -1 && endObj != -1) {
-                    // 把它强行包装成数组，防止前端 map 报错
-                    content = "[" + content.substring(startObj, endObj + 1) + "]";
+            // 特殊情况：如果 AI 返回了 error 对象（不是数组），单独处理
+            if (content.contains("\"error\"")) {
+                int errStart = content.indexOf("{");
+                int errEnd = content.lastIndexOf("}");
+                if (errStart != -1 && errEnd != -1) {
+                    return content.substring(errStart, errEnd + 1);
                 }
             }
 
-            // 3. 再次清理可能残留的 Markdown 标记
-            content = content.replace("```json", "").replace("```", "").trim();
+            if (start != -1 && end != -1 && end > start) {
+                content = content.substring(start, end + 1);
+            } else {
+                // 容错：如果只返回了一个对象，手动包成数组
+                if (content.trim().startsWith("{") && !content.contains("error")) {
+                    content = "[" + content + "]";
+                }
+            }
 
-            return content;
+            return content.replace("```json", "").replace("```", "").trim();
 
         } catch (ApiException | NoApiKeyException | InputRequiredException e) {
             e.printStackTrace();
@@ -137,14 +150,14 @@ public class AiServiceImpl implements AiService {
         }
     }
 
-    // 模拟数据 (本地兜底)
+    // 模拟数据
     private String mockData(String ingredients, String taste) {
-        if (ingredients.contains("袜子") || ingredients.contains("石头")) {
-            return "{\"error\": \"您输入的食材不合理，请重新输入！\"}";
-        }
-        // 如果是搭配模式，模拟返回食材 tag
-        if (taste != null && taste.contains("搭配")) {
-            return "[{\"name\": \"" + ingredients + "\", \"description\": \"模拟数据：建议搭配蛋白质丰富的食材。\", \"tags\": [\"鸡蛋\", \"牛肉\", \"洋葱\", \"青椒\", \"木耳\"]}]";
+        // 本地词库也要加强
+        String[] badWords = {"袜子", "鞋子", "石头", "桌子", "屎", "尿", "混凝土", "手机", "电脑", "鼠标", "键盘"};
+        for (String word : badWords) {
+            if (ingredients.contains(word)) {
+                return "{\"error\": \"您输入的食材（" + word + "）不合理，请重新输入！\"}";
+            }
         }
         return "[{\"name\": \"模拟菜谱\", \"userIngredients\":[\""+ingredients+"\"], \"aiIngredients\":[], \"seasonings\":[], \"steps\":[\"模拟步骤\"], \"time\":\"10分钟\", \"difficulty\":\"易\", \"nutrition\":\"模拟数据\", \"tags\":[\"模拟\"]}]";
     }
