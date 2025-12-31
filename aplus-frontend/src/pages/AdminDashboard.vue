@@ -16,7 +16,7 @@
     <div class="main-content">
       <div class="top-bar">
         <h2>{{ pageTitles[currentTab] }}</h2>
-        <div class="user-profile"><span class="avatar">Adm</span> 超级管理员</div>
+        <div class="user-profile"> 超级管理员</div>
       </div>
 
       <div class="content-body">
@@ -67,7 +67,6 @@
         <div v-if="currentTab === 'settings'" class="setting-panel">
           <div class="form-group">
             <label>阿里云 API Key (sk-开头)</label>
-            <!-- 修复点：去掉了多余的 type="text"，只保留 type="password" -->
             <input v-model="settings.apiKey" class="setting-input" type="password" />
           </div>
           <div class="form-group">

@@ -27,7 +27,9 @@
         <!-- 登录/注册按钮区域 -->
         <div class="auth-area">
           <template v-if="user">
-            <span class="welcome">欢迎, {{ user.username }}</span>
+            <span class="welcome" @click="$router.push('/profile')" style="cursor: pointer;">
+            欢迎, {{ user.username }}
+            </span>
             <button class="nav-btn btn-outline" @click="logout">退出</button>
           </template>
           <template v-else>

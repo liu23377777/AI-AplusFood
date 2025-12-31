@@ -68,23 +68,8 @@ const showModal = ref(false);
 
 // 图片处理
 const imgSrc = computed(() => {
-  let url = props.recipe.coverImg;
-
-  // 1. 空值检查
-  if (!url) return 'https://placehold.co/300x200?text=No+Data';
-
-  // 2. 如果是网络图片 (http开头)，直接用
-  if (url.startsWith('http')) return url;
-
-  // 3. 【核心修改】如果是本地路径 (/img/...)
-  // 浏览器会自动把它变成 http://你的域名/img/...
-  // 这样 Nginx 就能拦截到它，并去文件夹里找图片
-  if (url.startsWith('/')) {
-    return url;
-  }
-
-  // 如果数据库存的是 "img/xxx.jpg" (没斜杠)，补一个斜杠
-  return `/${url}`;
+  const url = props.recipe.coverImg;
+  return url;
 });
 
 // 难度转星星

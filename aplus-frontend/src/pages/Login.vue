@@ -21,7 +21,7 @@
 
         <div class="form-footer">
           <label class="checkbox-label"><input type="checkbox"> 记住我</label>
-          <span class="link">忘记密码?</span>
+          <span class="link" @click="$router.push('/reset')">忘记密码?</span>
         </div>
 
         <button class="full-width-btn" @click="handleLogin" :disabled="loading">

@@ -11,4 +11,6 @@ public class User {
     private String password;
     private String phone;
     private Date createdAt;
+    private String role; // ADMIN or USER
+    private String preferences;
 }

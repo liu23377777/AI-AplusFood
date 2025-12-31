@@ -28,4 +28,13 @@ public interface UserMapper {
     int deleteUser(Long id);
 
     int register(User user);
+
+    @Update("UPDATE user SET username=#{username}, phone=#{phone}, preferences=#{preferences} WHERE id=#{id}")
+    int updateProfile(User user);
+
+    @Update("UPDATE user SET password=#{password} WHERE id=#{id}")
+    int updatePassword(@Param("id") Long id, @Param("password") String password);
+
+    @Select("SELECT * FROM user WHERE id = #{id}")
+    User findById(Long id);
 }

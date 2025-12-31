@@ -55,7 +55,6 @@
     </div>
 
     <!-- 菜品列表 (固定一行3个) -->
-    <!-- 增加一点顶部间距，因为删掉了筛选栏 -->
     <div class="recipe-grid-fixed" style="margin-top: 30px;">
       <RecipeCard v-for="r in recipes" :key="r.id" :recipe="r" />
     </div>
