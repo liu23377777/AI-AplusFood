@@ -31,3 +31,16 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# .gitignore
+/target/
+/node_modules/
+/dist/
+/.vscode/
+/.idea/
+*.iml
+*.log
+.DS_Store
+/*.jar
+/*.war
+
